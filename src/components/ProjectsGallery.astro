@@ -1,0 +1,933 @@
+---
+const reelLinks = [
+  "https://www.instagram.com/sebstinim/reel/DXNCT_0iZXB/",
+  "https://www.instagram.com/sebstinim/reel/DWdPIztj5yr/",
+  "https://www.instagram.com/sebstinim/reel/DWanRzHj0zY/",
+  "https://www.instagram.com/sebstinim/reel/DZEbcr3z-hl/",
+  "https://www.instagram.com/sebstinim/reel/DZALXTKp3Yg/",
+  "https://www.instagram.com/sebstinim/reel/DX9R7B6pZGM/",
+  "https://www.instagram.com/sebstinim/reel/DXwD0rUJRfL/",
+  "https://www.instagram.com/sebstinim/reel/DXqmPKviWMr/",
+  "https://www.instagram.com/sebstinim/reel/DXPc5_xiXDI/",
+  "https://www.instagram.com/sebstinim/reel/DWqRv3dj_ot/",
+  "https://www.instagram.com/sebstinim/reel/DWnsz3aD5Za/",
+  "https://www.instagram.com/sebstinim/reel/DWncYeWjwhS/",
+  "https://www.instagram.com/sebstinim/reel/DWbmibZCtwJ/",
+  "https://www.instagram.com/sebstinim/reel/DV8Q1tdjxD9/",
+  "https://www.instagram.com/sebstinim/reel/DUQTejNj1PK/",
+  "https://www.instagram.com/sebstinim/reel/DUNutvOj-NB/",
+  "https://www.instagram.com/sebstinim/reel/DULAP8Lj3Qu/",
+  "https://www.instagram.com/sebstinim/reel/DTFEu78D557/",
+  "https://www.instagram.com/sebstinim/reel/DR7CaDqiUuc/",
+  "https://www.instagram.com/sebstinim/reel/DReZriiD1yM/"
+];
+
+const reelProjects = reelLinks.map((link, index) => {
+  const reelCode = link.match(/\/reel\/([^/]+)/)?.[1];
+  const reelUrl = reelCode ? `https://www.instagram.com/reel/${reelCode}/` : link;
+
+  return {
+    title: `REEL ${String(index + 1).padStart(2, "0")}`,
+    category: "INSTAGRAM REEL",
+    year: "2026",
+    image: reelCode ? `https://www.instagram.com/p/${reelCode}/media/?size=l` : `/images/portfolio-image-${(index % 3) + 1}.JPG.jpeg`,
+    link: reelUrl,
+    embedUrl: reelUrl,
+    cta: "WATCH REEL",
+    format: "9:16"
+  };
+});
+
+const projectSections = [
+  {
+    slug: "reels",
+    title: "REELS",
+    description: "Fast vertical cuts, social edits, performance snippets, and motion-first work.",
+    projects: reelProjects
+  },
+  {
+    slug: "short-films",
+    title: "SHORT FILMS",
+    description: "Compact stories, mood pieces, narrative edits, and scene-led filmmaking.",
+    projects: [
+      {
+        title: "SILENT CUT",
+        category: "NARRATIVE",
+        year: "2026",
+        image: "/images/portfolio-image-3.JPG.jpeg",
+        link: "#",
+        cta: "VIEW FILM",
+        format: "16:9"
+      },
+      {
+        title: "AFTER HOURS",
+        category: "SHORT FILM",
+        year: "2025",
+        image: "/images/portfolio-image-1.JPG.jpeg",
+        link: "#",
+        cta: "VIEW FILM",
+        format: "16:9"
+      }
+    ]
+  },
+  {
+    slug: "cinema",
+    title: "CINEMA",
+    description: "Cinematic visual studies, wide frames, lighting moods, and screen experiments.",
+    projects: [
+      {
+        title: "BLACK ROAD",
+        category: "CINEMATIC STUDY",
+        year: "2025",
+        image: "/images/portfolio-image-2.JPG.jpeg",
+        link: "#",
+        cta: "SEE PROJECT",
+        format: "2.39:1"
+      },
+      {
+        title: "WIDE SHADOW",
+        category: "VISUAL SEQUENCE",
+        year: "2025",
+        image: "/images/portfolio-image-3.JPG.jpeg",
+        link: "#",
+        cta: "SEE PROJECT",
+        format: "2.39:1"
+      }
+    ]
+  },
+  {
+    slug: "photos",
+    title: "PHOTOS",
+    description: "Portrait sets, production stills, atmosphere, locations, and visual references.",
+    projects: [
+      {
+        title: "PORTRAIT SET",
+        category: "PHOTOGRAPHY",
+        year: "2026",
+        image: "/images/portfolio-image-1.JPG.jpeg",
+        link: "#",
+        cta: "VIEW SET",
+        format: "PHOTO"
+      },
+      {
+        title: "LOCATION STILLS",
+        category: "PHOTO SERIES",
+        year: "2025",
+        image: "/images/portfolio-image-2.JPG.jpeg",
+        link: "#",
+        cta: "VIEW SET",
+        format: "PHOTO"
+      }
+    ]
+  }
+];
+---
+
+<section class="projects-container" id="projects-gallery">
+  <nav class="section-nav">
+    <a class="logo" href="/" aria-label="Home">HE</a>
+    <div class="nav-links">
+      <a href="/projects" class="active">PROJECTS</a>
+      <a href="/#contact">CONTACT</a>
+    </div>
+  </nav>
+
+  <div class="projects-main">
+    <header class="projects-header">
+      <span class="section-badge">SELECTED WORKS</span>
+      <h2 class="section-title">PROJECTS</h2>
+    </header>
+
+    <div class="tabs-shell">
+      {projectSections.map((section, index) => (
+        <input
+          class="tab-radio"
+          type="radio"
+          name="project-category"
+          id={`tab-${section.slug}`}
+          checked={index === 0}
+        />
+      ))}
+
+      <div class="tab-list" role="tablist" aria-label="Project categories">
+        {projectSections.map((section) => (
+          <label class="tab-button" for={`tab-${section.slug}`} role="tab">
+            {section.title}
+          </label>
+        ))}
+      </div>
+
+      <div class="tab-panels">
+        {projectSections.map((section) => (
+          <section class={`tab-panel panel-${section.slug}`} aria-labelledby={`tab-${section.slug}`}>
+            <div class="panel-intro">
+              <div>
+                <span class="panel-kicker">{section.projects.length} WORKS</span>
+                <h3 class="panel-title">{section.title}</h3>
+                <p>{section.description}</p>
+
+              </div>
+            </div>
+
+            <div class="showcase-grid">
+              {section.projects.map((project, index) => (
+                <article class={`showcase-card ${section.slug === "reels" ? "reel-card" : ""}`} style={`--item-index: ${index};`}>
+                  {section.slug === "reels" ? (
+                    <div 
+                      class="media-link reel-preview" 
+                      role="button"
+                      tabindex="0"
+                      aria-label={`Play Reel: ${project.title}`}
+                    >
+                      <iframe
+                        class="reel-frame lazy-reel"
+                        data-src={`${project.link}embed/`}
+                        title={project.title}
+                        scrolling="no"
+                        frameborder="0"
+                        allow="autoplay; encrypted-media"
+                      ></iframe>
+
+                      <div class="reel-spinner" aria-hidden="true">
+                        <span class="spinner"></span>
+                      </div>
+                      
+                      <span class="play-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M8 5v14l11-7z"></path>
+                        </svg>
+                      </span>
+                    </div>
+                  ) : (
+                    <a href={project.link} class="media-link" aria-label={`${project.cta}: ${project.title}`}>
+                      <img src={project.image} alt={project.title} loading="lazy" />
+                      <span class="play-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M8 5v14l11-7z"></path>
+                        </svg>
+                      </span>
+                    </a>
+                  )}
+
+                  <div class="card-content">
+                    <div class="card-meta">
+                      <span>{project.category}</span>
+                      <span>{project.year}</span>
+                      <span>{project.format}</span>
+                    </div>
+                    <h4>{project.title}</h4>
+                    <a href={project.link} class="project-link">{project.cta}</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <footer class="section-footer">
+    <div class="social-links">
+      <a href="https://www.facebook.com/profile.php?id=100087416989305" aria-label="Facebook">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </a>
+      <a href="https://www.instagram.com/sebstinim/" aria-label="Instagram">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+      <a href="#" aria-label="X (Twitter)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+      </a>
+    </div>
+
+    <div class="scroll-indicator">
+      <span>SCROLL</span>
+      <div class="line"></div>
+    </div>
+  </footer>
+</section>
+
+<style>
+  .projects-container {
+    --bg-color: #0a0a0a;
+    --surface: #111111;
+    --surface-strong: #171717;
+    --text-primary: #ffffff;
+    --text-secondary: #8a8a8a;
+    --text-muted: #4c4c4c;
+    --border-color: #202020;
+    --accent: #d8d8d8;
+    --font-heading: 'Syncopate', 'Arial Black', sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 22rem),
+      var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    min-height: 100svh;
+    width: 100%;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 2.5rem 3.5rem;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .section-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    z-index: 10;
+    animation: fade-slide-down 0.7s ease both;
+  }
+
+  .logo {
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.8rem;
+    letter-spacing: 0;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a.active,
+  .nav-links a:hover {
+    color: var(--text-primary);
+  }
+
+  .projects-main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 4rem 0;
+    animation: page-rise 0.8s 0.12s ease both;
+  }
+
+  .projects-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .projects-header::after {
+    content: "";
+    width: min(100%, 720px);
+    height: 1px;
+    background: linear-gradient(90deg, var(--text-primary), transparent);
+    opacity: 0.26;
+    transform-origin: left;
+    animation: line-grow 0.95s 0.35s ease both;
+  }
+
+  .section-badge,
+  .panel-kicker {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+
+  .tabs-shell {
+    width: 100%;
+  }
+
+  .tab-radio {
+    display: none;
+  }
+
+  .tab-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: linear-gradient(180deg, var(--bg-color) 72%, rgba(10, 10, 10, 0));
+    padding-top: 0.2rem;
+  }
+
+  .tab-button {
+    border: 1px solid var(--border-color);
+    background-color: rgba(255, 255, 255, 0.025);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8rem;
+    padding: 0 1.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+
+  .tab-button::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+
+  .tab-button:hover {
+    border-color: #3a3a3a;
+    color: var(--text-primary);
+    transform: translateY(-2px);
+  }
+
+  .tab-button:hover::after {
+    transform: scaleX(1);
+  }
+
+  #tab-reels:checked ~ .tab-list label[for="tab-reels"],
+  #tab-short-films:checked ~ .tab-list label[for="tab-short-films"],
+  #tab-cinema:checked ~ .tab-list label[for="tab-cinema"],
+  #tab-photos:checked ~ .tab-list label[for="tab-photos"] {
+    background-color: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--bg-color);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  #tab-reels:checked ~ .tab-panels .panel-reels,
+  #tab-short-films:checked ~ .tab-panels .panel-short-films,
+  #tab-cinema:checked ~ .tab-panels .panel-cinema,
+  #tab-photos:checked ~ .tab-panels .panel-photos {
+    display: block;
+    animation: panel-enter 0.55s ease both;
+  }
+
+  .panel-intro {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.7fr) minmax(280px, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 2rem;
+    min-height: 8rem;
+  }
+
+  .panel-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 3vw, 2.8rem);
+    line-height: 1.1;
+    margin: 0.6rem 0 0;
+    text-transform: uppercase;
+  }
+
+  .panel-intro p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 560px;
+  }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .showcase-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border-color);
+    min-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: card-rise 0.55s ease both;
+    animation-delay: calc(0.04s * var(--item-index));
+    transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+    will-change: transform;
+  }
+
+  .showcase-card:hover {
+    border-color: #4a4a4a;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.42);
+    transform: translateY(-6px);
+  }
+
+  .media-link {
+    background-color: var(--surface-strong);
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .media-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, 0.58));
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .reel-card .media-link,
+  .reel-preview {
+    aspect-ratio: 9 / 16;
+    background-color: #000000;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .reel-preview :global(.reel-frame),
+  .reel-frame {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 145%;
+    height: calc(100% + 13rem);
+    border: 0;
+    pointer-events: none;
+    transform: translate(-50%, -3.6rem);
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Once the iframe loads, fade it in and make it interactive immediately */
+  .reel-preview.is-loaded :global(.reel-frame),
+  .reel-preview.is-loaded .reel-frame {
+    opacity: 1;
+    pointer-events: auto; /* Enable direct interaction with Instagram's play button (single click) */
+    z-index: 3;
+  }
+
+  /* Premium loading spinner in center of Reel card */
+  .reel-spinner {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #000000;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+
+  .spinner {
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top: 2px solid #ffffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Fade out spinner once iframe is loaded */
+  .reel-preview.is-loaded .reel-spinner {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  /* Make the small corner play mark pass clicks through to the iframe */
+  .play-mark {
+    pointer-events: none;
+    z-index: 3;
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    width: 2.8rem;
+    height: 2.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: #0a0a0a;
+    border-radius: 50%;
+    transform: scale(0.96);
+    transition: background-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .showcase-card:hover .play-mark {
+    background-color: #ffffff;
+    transform: scale(1.08);
+  }
+
+  .media-link img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(110%);
+    opacity: 0.72;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .reel-card .media-link img {
+    object-fit: cover;
+    filter: none;
+    opacity: 1;
+  }
+
+  .showcase-card:hover .media-link img {
+    opacity: 0.95;
+    transform: scale(1.035);
+  }
+
+  .showcase-card:hover .media-link::after {
+    opacity: 1;
+  }
+
+  .showcase-card.reel-card:hover .media-link img {
+    opacity: 1;
+  }
+
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.2rem;
+    min-height: 8.8rem;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.8rem;
+    color: var(--text-secondary);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .card-content h4 {
+    font-family: var(--font-heading);
+    font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+    line-height: 1.25;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .project-link {
+    align-self: flex-start;
+    color: var(--text-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.25rem;
+    transition: color 0.25s ease, transform 0.25s ease;
+  }
+
+  .project-link:hover {
+    color: #cfcfcf;
+    transform: translateX(4px);
+  }
+
+  .section-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    z-index: 10;
+  }
+
+  .social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .social-links a {
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .social-links a:hover {
+    color: var(--text-primary);
+  }
+
+  .scroll-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .scroll-indicator span {
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.3em;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  .scroll-indicator .line {
+    width: 1px;
+    height: 35px;
+    background-color: var(--text-secondary);
+    transform-origin: top;
+    animation: scroll-pulse 1.65s ease-in-out infinite;
+  }
+
+  @keyframes fade-slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes page-rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes line-grow {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes card-rise {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scroll-pulse {
+    0%, 100% {
+      transform: scaleY(0.35);
+      opacity: 0.42;
+    }
+
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .panel-intro {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .showcase-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .projects-container {
+      padding: 2rem 2rem;
+    }
+
+    .projects-main {
+      padding: 3rem 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .projects-container {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+    }
+
+    .nav-links {
+      gap: 1.5rem;
+    }
+
+    .tab-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tab-button {
+      /* width: 100%; */
+      padding: 0 0.5rem;
+      font-size: 0.66rem;
+    }
+
+    .showcase-grid {
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+
+    .media-link {
+      aspect-ratio: 5 / 6;
+    }
+
+    .scroll-indicator .line {
+      height: 25px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-nav,
+    .projects-main,
+    .projects-header::after,
+    .tab-panel,
+    .showcase-card,
+    .media-link img,
+    .tab-button,
+    .scroll-indicator .line {
+      animation: none;
+      transition: none;
+    }
+
+    .showcase-card {
+      opacity: 1;
+      transform: none;
+    }
+
+    .showcase-card:hover {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function initLazyReels() {
+    const lazyIframes = document.querySelectorAll('.lazy-reel');
+    
+    // 1. Intersection Observer for lazy loading
+    if ('IntersectionObserver' in window) {
+      const iframeObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const iframe = entry.target;
+            if (iframe.dataset.src && !iframe.src) {
+              iframe.src = iframe.dataset.src;
+            }
+            observer.unobserve(iframe);
+          }
+        });
+      }, {
+        rootMargin: '400px 0px', // Load when 400px near viewport
+      });
+
+      lazyIframes.forEach((iframe) => {
+        iframeObserver.observe(iframe);
+      });
+    } else {
+      // Fallback
+      lazyIframes.forEach((iframe) => {
+        if (iframe.dataset.src) {
+          iframe.src = iframe.dataset.src;
+        }
+      });
+    }
+
+    // 2. Setup load listeners
+    const reelPreviews = document.querySelectorAll('.reel-preview');
+    reelPreviews.forEach((preview) => {
+      if (preview.dataset.initialized) return;
+      preview.dataset.initialized = 'true';
+
+      const iframe = preview.querySelector('.lazy-reel');
+      if (!iframe) return;
+
+      // When the iframe finishes loading, add the loaded class
+      iframe.addEventListener('load', () => {
+        if (iframe.src && iframe.src !== 'about:blank') {
+          preview.classList.add('is-loaded');
+        }
+      });
+
+      // Click fallback (in case they click before the observer loaded the source)
+      preview.addEventListener('click', () => {
+        if (iframe.dataset.src && !iframe.src) {
+          iframe.src = iframe.dataset.src;
+        }
+      });
+    });
+  }
+
+  initLazyReels();
+  document.addEventListener('astro:page-load', initLazyReels);
+</script>

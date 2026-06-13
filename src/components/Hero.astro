@@ -1,0 +1,329 @@
+---
+---
+
+<section class="hero-container">
+	<!-- Top Navigation Layer -->
+	<nav class="hero-nav">
+	  <div class="logo">HE</div>
+	  <div class="nav-links">
+		<a href="/projects">PROJECTS</a>
+		<a href="#contact">CONTACT</a>
+	  </div>
+	</nav>
+  
+	<!-- Central Typography Layer -->
+	<div class="hero-main">
+	  <div class="name-wrapper">
+		<span class="sub-text top-left">I AM</span>
+		<h1 class="main-title">Sebastian</h1>
+		<span class="sub-text bottom-right">Editor | Cinematographer | Director | Artist</span>
+	  </div>
+	</div>
+  
+	<!-- Bottom Utility Layer -->
+	<footer class="hero-footer">
+	  <div class="social-links">
+		<a href="https://www.facebook.com/profile.php?id=100087416989305" aria-label="Facebook">
+		  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+		</a>
+		<a href="https://www.instagram.com/sebstinim/" aria-label="Instagram">
+		  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+		</a>
+		<a href="#" aria-label="X (Twitter)">
+		  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+		</a>
+	  </div>
+	  
+	  <div class="scroll-indicator">
+		<span>SCROLL</span>
+		<div class="line"></div>
+	  </div>
+	</footer>
+  </section>
+  
+  <style>
+	/* Base Reset & Core Styles */
+	.hero-container {
+	  --bg-color: #0a0a0a;
+	  --text-primary: #ffffff;
+	  --text-secondary: #707070;
+	  --font-heading: 'Syncopate', 'Arial Black', sans-serif; /* Recommended wide tech-font */
+	  --font-sans: 'Inter', system-ui, sans-serif;
+  
+	  background-color: var(--bg-color);
+	  color: var(--text-primary);
+	  font-family: var(--font-sans);
+	  min-height: 100svh;
+	  width: 100%;
+	  position: relative;
+	  display: grid;
+	  grid-template-rows: auto 1fr auto;
+	  padding: 2.5rem 3.5rem;
+	  box-sizing: border-box;
+	  overflow: hidden;
+	}
+  
+	/* --- Top Navigation --- */
+	.hero-nav {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  width: 100%;
+	  z-index: 10;
+	  animation: hero-nav-enter 0.75s ease both;
+	}
+  
+	.logo {
+	  font-family: var(--font-heading);
+	  font-weight: 800;
+	  font-size: 1.8rem;
+	  letter-spacing: -1px;
+	  line-height: 1;
+	}
+  
+	.nav-links {
+	  display: flex;
+	  gap: 2.5rem;
+	}
+  
+	.nav-links a {
+	  color: var(--text-secondary);
+	  text-decoration: none;
+	  font-size: 0.75rem;
+	  font-weight: 500;
+	  letter-spacing: 0.15em;
+	  transition: color 0.2s ease;
+	}
+  
+	.nav-links a:hover {
+	  color: var(--text-primary);
+	}
+  
+	/* --- Central Typography Design --- */
+	.hero-main {
+	  display: flex;
+	  justify-content: center;
+	  align-items: center;
+	  width: 100%;
+	}
+  
+	.name-wrapper {
+	  position: relative;
+	  display: inline-block;
+	  text-align: center;
+	  animation: hero-title-enter 0.95s 0.18s ease both;
+	}
+  
+	.main-title {
+	  font-family: var(--font-heading);
+	  font-weight: 700;
+	  font-size: clamp(3.5rem, 12vw, 9.5rem);
+	  line-height: 0.9;
+	  letter-spacing: -0.02em;
+	  margin: 0;
+	  padding: 0 0.5rem;
+	  text-transform: uppercase;
+	  text-shadow: 0 0 34px rgba(255, 255, 255, 0.08);
+	}
+  
+	/* Asymmetrical layout matching edited-image.png */
+	.sub-text {
+	  position: absolute;
+	  font-size: clamp(0.6rem, 1vw, 0.75rem);
+	  font-weight: 500;
+	  color: var(--text-secondary);
+	  letter-spacing: 0.2em;
+	  white-space: nowrap;
+	  animation: hero-subtext-enter 0.8s 0.55s ease both;
+	}
+  
+	.top-left {
+	  top: -1.5rem;
+	  left: 12%;
+	}
+  
+	.bottom-right {
+	  bottom: -1.5rem;
+	  right: 5%;
+	}
+  
+	/* --- Bottom Layout/Footer --- */
+	.hero-footer {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: flex-end;
+	  width: 100%;
+	  z-index: 10;
+	  animation: hero-footer-enter 0.75s 0.45s ease both;
+	}
+  
+	.social-links {
+	  display: flex;
+	  flex-direction: column;
+	  gap: 1.2rem;
+	}
+  
+	.social-links a {
+	  color: var(--text-secondary);
+	  transition: color 0.2s ease, transform 0.2s ease;
+	  display: flex;
+	  align-items: center;
+	  justify-content: center;
+	}
+  
+	.social-links a:hover {
+	  color: var(--text-primary);
+	  transform: translateY(-2px);
+	}
+  
+	/* Vertical text adjustment for scroll elements */
+	.scroll-indicator {
+	  display: flex;
+	  flex-direction: column;
+	  align-items: center;
+	  gap: 1rem;
+	  transform: rotate(0deg);
+	}
+  
+	.scroll-indicator span {
+	  font-size: 0.65rem;
+	  font-weight: 500;
+	  color: var(--text-secondary);
+	  letter-spacing: 0.3em;
+	  writing-mode: vertical-rl;
+	  text-orientation: mixed;
+	}
+  
+	.scroll-indicator .line {
+	  width: 1px;
+	  height: 35px;
+	  background-color: var(--text-secondary);
+	  transform-origin: top;
+	  animation: scroll-line 1.6s ease-in-out infinite;
+	}
+
+	@keyframes hero-nav-enter {
+	  from {
+		opacity: 0;
+		transform: translateY(-16px);
+	  }
+
+	  to {
+		opacity: 1;
+		transform: translateY(0);
+	  }
+	}
+
+	@keyframes hero-title-enter {
+	  from {
+		opacity: 0;
+		transform: translateY(26px) scale(0.985);
+	  }
+
+	  to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	  }
+	}
+
+	@keyframes hero-subtext-enter {
+	  from {
+		opacity: 0;
+		transform: translateY(10px);
+	  }
+
+	  to {
+		opacity: 1;
+		transform: translateY(0);
+	  }
+	}
+
+	@keyframes hero-footer-enter {
+	  from {
+		opacity: 0;
+		transform: translateY(14px);
+	  }
+
+	  to {
+		opacity: 1;
+		transform: translateY(0);
+	  }
+	}
+
+	@keyframes scroll-line {
+	  0%, 100% {
+		opacity: 0.45;
+		transform: scaleY(0.35);
+	  }
+
+	  50% {
+		opacity: 1;
+		transform: scaleY(1);
+	  }
+	}
+  
+	/* --- Responsive Breakpoints --- */
+	@media (max-width: 768px) {
+	  .hero-container {
+		padding: 2rem 2rem;
+	  }
+  
+	  .nav-links {
+		gap: 1.5rem;
+	  }
+  
+	  .top-left {
+		top: -1.2rem;
+		left: 5%;
+	  }
+  
+	  .bottom-right {
+		bottom: -1.2rem;
+		right: 0%;
+	  }
+	}
+  
+	@media (max-width: 480px) {
+	  .hero-container {
+		padding: 1.5rem 1.25rem;
+	  }
+  
+	  .logo {
+		font-size: 1.5rem;
+	  }
+  
+	  .nav-links a {
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+	  }
+  
+	  .top-left {
+		top: -1rem;
+		left: 0;
+	  }
+  
+	  .bottom-right {
+		bottom: -1rem;
+		right: 0;
+	  }
+	  
+	  .scroll-indicator .line {
+		height: 25px;
+	  }
+	}
+  
+	/* Accessibility feature for users who prefer minimal movement */
+	@media (prefers-reduced-motion: reduce) {
+	  .hero-nav,
+	  .name-wrapper,
+	  .sub-text,
+	  .hero-footer,
+	  .scroll-indicator .line {
+		animation: none;
+	  }
+
+	  .social-links a:hover {
+		transform: none;
+	  }
+	}
+  </style>
