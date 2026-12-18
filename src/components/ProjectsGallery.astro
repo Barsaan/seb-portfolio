@@ -1,5 +1,8 @@
 ---
-const reelLinks = [
+import { getInstagramReels } from "../lib/instagram";
+
+// Fallback list, used only when the Instagram API is unavailable (no token / API error).
+const fallbackReelLinks = [
   "https://www.instagram.com/sebstinim/reel/DXNCT_0iZXB/",
   "https://www.instagram.com/sebstinim/reel/DWdPIztj5yr/",
   "https://www.instagram.com/sebstinim/reel/DWanRzHj0zY/",
@@ -22,14 +25,21 @@ const reelLinks = [
   "https://www.instagram.com/sebstinim/reel/DReZriiD1yM/"
 ];
 
-const reelProjects = reelLinks.map((link, index) => {
+// Latest reels straight from the client's Instagram (fetched at build time).
+const liveReels = await getInstagramReels();
+
+const reelSource = liveReels
+  ? liveReels.map((reel) => ({ link: reel.permalink, year: reel.timestamp.slice(0, 4) || "2026" }))
+  : fallbackReelLinks.map((link) => ({ link, year: "2026" }));
+
+const reelProjects = reelSource.map(({ link, year }, index) => {
   const reelCode = link.match(/\/reel\/([^/]+)/)?.[1];
   const reelUrl = reelCode ? `https://www.instagram.com/reel/${reelCode}/` : link;
 
   return {
     title: `REEL ${String(index + 1).padStart(2, "0")}`,
     category: "INSTAGRAM REEL",
-    year: "2026",
+    year,
     image: reelCode ? `https://www.instagram.com/p/${reelCode}/media/?size=l` : `/images/portfolio-image-${(index % 3) + 1}.JPG.jpeg`,
     link: reelUrl,
     embedUrl: reelUrl,
