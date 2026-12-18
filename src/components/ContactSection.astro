@@ -18,17 +18,22 @@
       <div class="contact-info">
         <h2 class="main-title">CONTACT</h2>
         <p class="description">
-          It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English.
+          Have a film, a brand story, a music video or a reel in mind? I'm open to shoots, edits and collaborations. Tell me a little about the project and I'll get back to you.
         </p>
-  
-        <div class="info-group">
-          <h3 class="info-label">Adress</h3>
-          <p class="info-value">Hatay/İskenderun 5331 sok No:14</p>
-        </div>
-  
+
         <div class="info-group">
           <h3 class="info-label">E-mail</h3>
-          <p class="info-value">harunerdogan@gmail.com</p>
+          <a class="info-value" href="mailto:cbseban@gmail.com">cbseban@gmail.com</a>
+        </div>
+
+        <div class="info-group">
+          <h3 class="info-label">Instagram</h3>
+          <a class="info-value" href="https://www.instagram.com/sebstinim/" target="_blank" rel="noopener">@sebstinim</a>
+        </div>
+
+        <div class="info-group">
+          <h3 class="info-label">Based in</h3>
+          <p class="info-value">Kerala, India</p>
         </div>
       </div>
   
@@ -36,7 +41,7 @@
       <div class="contact-card">
         <h2 class="card-title">CONTACT FORM</h2>
         
-        <form class="form-element" onsubmit="event.preventDefault();">
+        <form class="form-element" id="contact-form">
           <div class="input-group">
             <input type="text" id="name" name="name" placeholder="Your name" required />
           </div>
@@ -54,6 +59,7 @@
           </div>
           
           <button type="submit" class="submit-button">SEND MESSAGE</button>
+          <p class="form-note">Opens your email app with the message ready to send to cbseban@gmail.com.</p>
         </form>
       </div>
   
@@ -62,14 +68,14 @@
     <!-- Persistent Bottom Utility Layer -->
     <footer class="section-footer">
       <div class="social-links">
-        <a href="#" aria-label="Facebook">
+        <a href="https://www.facebook.com/profile.php?id=100087416989305" target="_blank" rel="noopener" aria-label="Facebook">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
         </a>
-        <a href="#" aria-label="Instagram">
+        <a href="https://www.instagram.com/sebstinim/" target="_blank" rel="noopener" aria-label="Instagram">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
         </a>
-        <a href="#" aria-label="X (Twitter)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+        <a href="mailto:cbseban@gmail.com" aria-label="Email">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
         </a>
       </div>
       
@@ -80,7 +86,29 @@
     </footer>
   </section>
   
+  <script>
+    const form = document.getElementById("contact-form") as HTMLFormElement | null;
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get("name") ?? "").trim();
+      const phone = String(data.get("phone") ?? "").trim();
+      const email = String(data.get("email") ?? "").trim();
+      const message = String(data.get("message") ?? "").trim();
+      const body = [message, "", `Name: ${name}`, `E-mail: ${email}`, phone ? `Phone: ${phone}` : ""]
+        .filter((line, i) => i < 4 || line)
+        .join("\n");
+      const subject = `Project enquiry from ${name}`;
+      window.location.href =
+        `mailto:cbseban@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  </script>
+
   <style>
+    .info-value { display: inline-block; text-decoration: none; transition: color 0.2s ease; }
+    a.info-value:hover { color: var(--text-primary); }
+    .form-note { margin: -0.5rem 0 0; font-size: 0.65rem; color: #4a4a4a; text-align: center; letter-spacing: 0.02em; }
+
     /* Container Setup */
     .contact-container {
       --bg-color: #0a0a0a;

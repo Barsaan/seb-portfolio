@@ -1,0 +1,218 @@
+---
+// Newest reels from Instagram (via the Behold feed). Updates on its own when he posts.
+import { getInstagramReels } from "../lib/instagram";
+
+const reels = ((await getInstagramReels()) ?? []).filter((r) => r.videoUrl || r.thumbnail).slice(0, 4);
+---
+
+{reels.length > 0 && (
+  <section class="latest" id="latest">
+    <div class="latest-inner">
+      <header class="latest-head reveal">
+        <div>
+          <span class="eyebrow">LATEST WORK</span>
+          <h2 class="latest-title">Fresh from Instagram</h2>
+        </div>
+        <a href="https://www.instagram.com/sebstinim/" target="_blank" rel="noopener" class="latest-link">
+          @SEBSTINIM →
+        </a>
+      </header>
+
+      <div class="latest-grid">
+        {reels.map((reel) => (
+          <figure class="latest-card reveal">
+            {reel.videoUrl ? (
+              <button class="latest-media" type="button" aria-label="Play reel">
+                <video
+                  src={reel.videoUrl}
+                  poster={reel.thumbnail ?? undefined}
+                  preload="none"
+                  playsinline
+                  loop
+                  muted
+                ></video>
+                <span class="play-mark" aria-hidden="true"></span>
+              </button>
+            ) : (
+              <a class="latest-media" href={reel.permalink} target="_blank" rel="noopener">
+                <img src={reel.thumbnail!} alt="" loading="lazy" />
+              </a>
+            )}
+            <figcaption>
+              <a href={reel.permalink} target="_blank" rel="noopener">VIEW ON INSTAGRAM</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="latest-more reveal">
+        <a href="/projects" class="latest-btn">SEE ALL PROJECTS</a>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".latest-media").forEach((btn) => {
+    const video = btn.querySelector("video");
+    if (!video) return;
+    btn.addEventListener("click", () => {
+      if (video.paused) {
+        document.querySelectorAll<HTMLVideoElement>(".latest-media video").forEach((v) => {
+          if (v !== video) {
+            v.pause();
+            v.closest(".latest-media")?.classList.remove("is-playing");
+          }
+        });
+        video.muted = false;
+        video.play().catch(() => {
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+        btn.classList.add("is-playing");
+      } else {
+        video.pause();
+        btn.classList.remove("is-playing");
+      }
+    });
+  });
+</script>
+
+<style>
+  .latest {
+    --text-primary: #ffffff;
+    --text-secondary: #707070;
+    --font-heading: 'Syncopate', 'Arial Black', sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    background: #0a0a0a;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    padding: 6rem 3.5rem 7rem;
+    box-sizing: border-box;
+    border-top: 1px solid #141414;
+  }
+
+  .latest-inner { max-width: 1200px; margin: 0 auto; }
+
+  .latest-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .eyebrow { font-size: 0.7rem; letter-spacing: 0.3em; color: var(--text-secondary); }
+
+  .latest-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    text-transform: uppercase;
+    line-height: 1.05;
+    margin: 1rem 0 0;
+  }
+
+  .latest-link, .latest-card figcaption a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .latest-link:hover, .latest-card figcaption a:hover { color: var(--text-primary); }
+
+  .latest-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+
+  .latest-card { margin: 0; }
+
+  .latest-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    padding: 0;
+    border: 0;
+    background: #111;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .latest-media video, .latest-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+  }
+
+  .latest-media:hover video, .latest-media:hover img { transform: scale(1.03); }
+
+  .play-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 56px;
+    height: 56px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(4px);
+    transition: opacity 0.2s ease;
+  }
+
+  .play-mark::after {
+    content: "";
+    position: absolute;
+    left: 53%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-style: solid;
+    border-width: 9px 0 9px 15px;
+    border-color: transparent transparent transparent #fff;
+  }
+
+  .latest-media.is-playing .play-mark { opacity: 0; }
+
+  .latest-card figcaption { padding-top: 0.9rem; }
+
+  .latest-more { margin-top: 3.5rem; text-align: center; }
+
+  .latest-btn {
+    display: inline-block;
+    padding: 1rem 2.2rem;
+    border: 1px solid #2a2a2a;
+    background: #121212;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .latest-btn:hover { background: #1a1a1a; border-color: #444; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+
+  @media (max-width: 900px) {
+    .latest { padding: 5rem 2rem; }
+    .latest-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .latest { padding: 4rem 1.25rem; }
+    .latest-head { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .latest-grid { gap: 0.8rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>

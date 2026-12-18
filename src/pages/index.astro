@@ -1,15 +1,94 @@
 ---
 import Hero from '../components/Hero.astro';
 import Layout from '../layouts/Layout.astro';
+import AboutSection from '../components/AboutSection.astro';
+import LatestReels from '../components/LatestReels.astro';
 import PortfolioSection from '../components/PortfolioSection.astro';
 import ContactSection from '../components/ContactSection.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Rendered on Vercel with ISR (cached, refreshed hourly) so the latest reels stay current.
+export const prerender = false;
+
+const year = new Date().getFullYear();
 ---
 
 <Layout>
 	<Hero />
+	<AboutSection />
+	<LatestReels />
 	<PortfolioSection />
 	<ContactSection />
+
+	<footer class="site-footer">
+		<span class="footer-logo">HE</span>
+		<nav class="footer-links">
+			<a href="/projects">PROJECTS</a>
+			<a href="https://www.instagram.com/sebstinim/" target="_blank" rel="noopener">INSTAGRAM</a>
+			<a href="mailto:cbseban@gmail.com">CBSEBAN@GMAIL.COM</a>
+		</nav>
+		<span class="footer-copy">© {year} Sebastian. All rights reserved.</span>
+	</footer>
 </Layout>
+
+<script>
+	const items = document.querySelectorAll('.reveal');
+	if ('IntersectionObserver' in window) {
+		const io = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (entry.isIntersecting) {
+						entry.target.classList.add('is-visible');
+						io.unobserve(entry.target);
+					}
+				});
+			},
+			{ threshold: 0.15 }
+		);
+		items.forEach((el, i) => {
+			(el as HTMLElement).style.transitionDelay = `${(i % 4) * 80}ms`;
+			io.observe(el);
+		});
+	} else {
+		items.forEach((el) => el.classList.add('is-visible'));
+	}
+</script>
+
+<style is:global>
+	.reveal.is-visible { opacity: 1 !important; transform: none !important; }
+</style>
+
+<style>
+	.site-footer {
+		background: #070707;
+		border-top: 1px solid #141414;
+		color: #707070;
+		font-family: 'Inter', system-ui, sans-serif;
+		padding: 2.5rem 3.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		flex-wrap: wrap;
+		font-size: 0.7rem;
+		letter-spacing: 0.15em;
+	}
+
+	.footer-logo {
+		font-family: 'Syncopate', 'Arial Black', sans-serif;
+		font-weight: 800;
+		font-size: 1.4rem;
+		color: #fff;
+		letter-spacing: -1px;
+	}
+
+	.footer-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+
+	.footer-links a { color: #707070; text-decoration: none; transition: color 0.2s ease; }
+	.footer-links a:hover { color: #fff; }
+
+	.footer-copy { letter-spacing: 0.05em; }
+
+	@media (max-width: 700px) {
+		.site-footer { flex-direction: column; align-items: flex-start; padding: 2rem 1.25rem; }
+	}
+</style>

@@ -1,0 +1,194 @@
+---
+const services = [
+  {
+    num: "01",
+    title: "Cinematography",
+    text: "Framing, light and movement for films, music videos, brands and events.",
+  },
+  {
+    num: "02",
+    title: "Editing",
+    text: "Cutting reels, short films and stories with pace, rhythm and colour.",
+  },
+  {
+    num: "03",
+    title: "Direction",
+    text: "Taking an idea from first sketch to the final frame.",
+  },
+  {
+    num: "04",
+    title: "Photography",
+    text: "Portraits, stills and moments that hold a story on their own.",
+  },
+];
+---
+
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-intro reveal">
+      <span class="eyebrow">ABOUT</span>
+      <h2 class="about-title">Stories told<br />frame by frame.</h2>
+      <p class="about-text">
+        I'm Sebastian, an editor, cinematographer, director and artist based in Kerala, India. I shoot and cut
+        reels, short films and cinematic stories, and photograph the moments in between.
+      </p>
+      <div class="about-links">
+        <a href="/projects" class="about-btn">VIEW PROJECTS</a>
+        <a href="#contact" class="about-link">WORK WITH ME →</a>
+      </div>
+    </div>
+
+    <ul class="services">
+      {services.map((s) => (
+        <li class="service reveal">
+          <span class="service-num">{s.num}</span>
+          <div>
+            <h3 class="service-title">{s.title}</h3>
+            <p class="service-text">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    --text-primary: #ffffff;
+    --text-secondary: #707070;
+    --line: #1c1c1c;
+    --font-heading: 'Syncopate', 'Arial Black', sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    background: #0a0a0a;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    padding: 7rem 3.5rem;
+    box-sizing: border-box;
+    border-top: 1px solid #141414;
+  }
+
+  .about-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--text-secondary);
+  }
+
+  .about-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    line-height: 1.02;
+    text-transform: uppercase;
+    margin: 1.2rem 0 1.6rem;
+  }
+
+  .about-text {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #9a9a9a;
+    max-width: 30rem;
+    margin: 0 0 2.4rem;
+  }
+
+  .about-links {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .about-btn {
+    display: inline-block;
+    padding: 1rem 2rem;
+    border: 1px solid #2a2a2a;
+    background: #121212;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .about-btn:hover { background: #1a1a1a; border-color: #444; }
+
+  .about-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    transition: color 0.2s ease;
+  }
+
+  .about-link:hover { color: var(--text-primary); }
+
+  .services {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .service {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.8rem 0;
+    border-bottom: 1px solid var(--line);
+    transition: padding-left 0.3s ease;
+  }
+
+  .service:hover { padding-left: 0.6rem; }
+
+  .service-num {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.15em;
+    padding-top: 0.35rem;
+  }
+
+  .service-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 0.5rem;
+  }
+
+  .service-text {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  :global(.reveal.is-visible) { opacity: 1; transform: none; }
+
+  @media (max-width: 850px) {
+    .about { padding: 5rem 2rem; }
+    .about-inner { grid-template-columns: 1fr; gap: 3.5rem; }
+  }
+
+  @media (max-width: 480px) {
+    .about { padding: 4rem 1.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
