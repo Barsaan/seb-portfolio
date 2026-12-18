@@ -1,5 +1,6 @@
 ---
 import { getInstagramReels } from "../lib/instagram";
+import { SECTIONS, getProjects } from "../lib/content";
 
 // Fallback list, used only when the Instagram API is unavailable (no token / API error).
 const fallbackReelLinks = [
@@ -67,7 +68,7 @@ const reelProjects = reelSource.map(({ link, year, videoUrl, poster }, index) =>
   };
 });
 
-const projectSections = [
+const defaultSections = [
   {
     slug: "reels",
     title: "REELS",
@@ -150,6 +151,29 @@ const projectSections = [
     ]
   }
 ];
+
+// Projects the client uploaded at /admin replace the sample cards per section.
+const uploaded = await getProjects();
+const projectSections = defaultSections.map((section) => {
+  const meta = SECTIONS.find((s) => s.slug === section.slug);
+  const items = uploaded.filter((p) => p.section === section.slug);
+  if (!meta || !items.length) return section;
+  return {
+    ...section,
+    projects: items.map((p) => ({
+      title: p.title.toUpperCase(),
+      category: (p.category || meta.title).toUpperCase(),
+      year: p.year,
+      description: p.description,
+      image: p.cover ?? "",
+      link: p.link ?? p.video ?? p.cover ?? "#",
+      cta: meta.cta,
+      format: meta.format,
+      videoUrl: p.video,
+      poster: p.cover
+    }))
+  };
+});
 ---
 
 <section class="projects-container" id="projects-gallery">
@@ -201,13 +225,14 @@ const projectSections = [
             <div class="showcase-grid">
               {section.projects.map((project, index) => (
                 <article class={`showcase-card ${section.slug === "reels" ? "reel-card" : ""}`} style={`--item-index: ${index};`}>
-                  {section.slug === "reels" && project.videoUrl ? (
+                  {project.videoUrl ? (
                     <div
                       class="media-link reel-preview reel-native"
+                      style={section.slug === "reels" ? undefined : "aspect-ratio: 16 / 9;"}
                       role="button"
                       tabindex="0"
                       aria-label={`Play Reel: ${project.title}`}
-                      data-embed={`${project.link}embed/`}
+                      data-embed={section.slug === "reels" ? `${project.link}embed/` : undefined}
                     >
                       <video
                         class="reel-video"
@@ -268,6 +293,7 @@ const projectSections = [
                       <span>{project.format}</span>
                     </div>
                     <h4>{project.title}</h4>
+                    {project.description && <p class="card-description">{project.description}</p>}
                     <a href={project.link} class="project-link">{project.cta}</a>
                   </div>
                 </article>
@@ -732,6 +758,17 @@ const projectSections = [
     text-transform: uppercase;
   }
 
+  .card-description {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .project-link {
     align-self: flex-start;
     color: var(--text-primary);
@@ -1037,6 +1074,7 @@ const projectSections = [
 
       // If the video link has expired, fall back to Instagram's embed.
       video.addEventListener('error', () => {
+        if (!card.dataset.embed) return;
         const iframe = document.createElement('iframe');
         iframe.src = card.dataset.embed;
         iframe.className = 'reel-frame';

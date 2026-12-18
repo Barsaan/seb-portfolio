@@ -13,6 +13,9 @@
   },
   "dependencies": {
     "@astrojs/vercel": "^10.0.8",
+    "@clerk/backend": "^3.40.0",
+    "@clerk/shared": "^4.55.0",
+    "@vercel/blob": "^3.0.0",
     "astro": "^6.4.6"
   }
 }

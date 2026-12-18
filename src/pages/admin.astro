@@ -1,0 +1,333 @@
+---
+// Private upload page. Only the admin email (cbseban@gmail.com) can use it.
+export const prerender = false;
+
+import { ADMIN_EMAIL, clerkPublishableKey, getAdminAuth } from "../lib/admin";
+import { SECTIONS, getProjects, hasBlobStorage } from "../lib/content";
+
+Astro.response.headers.set("cache-control", "no-store");
+Astro.response.headers.set("x-robots-tag", "noindex");
+
+const auth = await getAdminAuth(Astro);
+if (auth.handshake) return auth.handshake;
+const status = auth.status;
+const projects = status === "ok" ? await getProjects() : [];
+const storageReady = hasBlobStorage();
+// Clerk is loaded only on this page (not on the public site).
+const publishableKey = clerkPublishableKey();
+const sectionTitle = Object.fromEntries(SECTIONS.map((s) => [s.slug, s.title]));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Upload projects</title>
+  </head>
+  <body>
+    <main class="admin" data-pk={publishableKey} data-status={status}>
+      <header class="top">
+        <a class="logo" href="/">HE</a>
+        <div class="top-right">
+          <a href="/projects" target="_blank" rel="noopener">View site ↗</a>
+          {(status === "ok" || status === "forbidden") && (
+            <button class="ghost" type="button" id="sign-out">Sign out</button>
+          )}
+        </div>
+      </header>
+
+      {status === "not-configured" && (
+        <section class="center">
+          <h1>Upload projects</h1>
+          <p class="warn">Sign-in isn't connected yet (Clerk keys missing in Vercel).</p>
+        </section>
+      )}
+
+      {status === "signed-out" && (
+        <section class="center">
+          <h1>Upload projects</h1>
+          <p class="muted">Sign in with {ADMIN_EMAIL}. You'll get a code by email.</p>
+          {publishableKey
+            ? <div id="sign-in"><p class="muted">Loading sign-in…</p></div>
+            : <p class="warn">Sign-in isn't connected yet (Clerk keys missing in Vercel).</p>}
+        </section>
+      )}
+
+      {status === "forbidden" && (
+        <section class="center">
+          <h1>No access</h1>
+          <p class="muted">This account can't upload. Sign out and sign in with {ADMIN_EMAIL}.</p>
+        </section>
+      )}
+
+      {status === "ok" && (
+        <>
+          <h1>Upload projects</h1>
+          {!storageReady && (
+            <p class="warn">Storage isn't connected yet (Vercel Blob). Uploads won't work until it is.</p>
+          )}
+
+          <form id="upload-form" class="card" novalidate>
+            <div class="grid">
+              <label>
+                <span>Section</span>
+                <select name="section" required>
+                  {SECTIONS.map((s) => <option value={s.slug}>{s.title}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Title</span>
+                <input name="title" required maxlength="120" placeholder="e.g. Silent Cut" />
+              </label>
+              <label>
+                <span>Category</span>
+                <input name="category" maxlength="60" placeholder="e.g. Narrative, Portrait" />
+              </label>
+              <label>
+                <span>Year</span>
+                <input name="year" inputmode="numeric" maxlength="4" value={String(new Date().getFullYear())} />
+              </label>
+            </div>
+
+            <label>
+              <span>Story / description (optional)</span>
+              <textarea name="description" rows="3" maxlength="1000" placeholder="A few lines about the project"></textarea>
+            </label>
+
+            <div class="grid">
+              <label>
+                <span>Photo / cover image</span>
+                <input name="cover" type="file" accept="image/*" multiple />
+                <small class="muted">For Photos you can pick several at once — each becomes its own card.</small>
+              </label>
+              <label>
+                <span>Video file (optional)</span>
+                <input name="video" type="file" accept="video/*" />
+                <small class="muted">MP4 works best. Large files take a while.</small>
+              </label>
+            </div>
+
+            <label>
+              <span>Or video link (optional)</span>
+              <input name="link" type="url" placeholder="https://youtube.com/..." />
+            </label>
+
+            <div class="actions">
+              <button type="submit" class="primary">Upload</button>
+              <span id="status" class="muted" role="status"></span>
+            </div>
+            <progress id="progress" max="100" value="0" hidden></progress>
+          </form>
+
+          <h2>Uploaded ({projects.length})</h2>
+          {projects.length === 0 && <p class="muted">Nothing uploaded yet. The site shows the sample projects until you add some.</p>}
+          <ul class="list">
+            {projects.map((p) => (
+              <li class="item" data-id={p.id}>
+                {p.cover ? <img src={p.cover} alt="" loading="lazy" /> : <div class="thumb">▶</div>}
+                <div class="meta">
+                  <strong>{p.title}</strong>
+                  <span class="muted">{sectionTitle[p.section]} · {p.year}{p.category ? ` · ${p.category}` : ""}</span>
+                </div>
+                <button class="ghost danger" type="button" data-delete={p.id}>Delete</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </main>
+
+    <script>
+      import { upload } from "@vercel/blob/client";
+      import { loadClerkJSScript, loadClerkUIScript } from "@clerk/shared/loadClerkJsScript";
+
+      // --- Sign-in (Clerk), loaded only on this page ---
+      const root = document.querySelector("main.admin") as HTMLElement;
+      const pk = root.dataset.pk;
+      async function initClerk() {
+        if (!pk) return;
+        await Promise.all([
+          loadClerkJSScript({ publishableKey: pk }),
+          loadClerkUIScript({ publishableKey: pk }),
+        ]);
+        const w = window as any;
+        await w.Clerk.load({
+          ui: { ClerkUI: w.__internal_ClerkUICtor },
+          appearance: { variables: { colorPrimary: "#0a0a0a" } },
+        });
+        const clerk = w.Clerk;
+
+        const signInEl = document.getElementById("sign-in");
+        if (signInEl) {
+          if (clerk.user) {
+            // Signed in on the client but the server hasn't seen it yet.
+            location.reload();
+            return;
+          }
+          signInEl.innerHTML = "";
+          clerk.mountSignIn(signInEl, {
+            routing: "hash",
+            forceRedirectUrl: "/admin",
+            signUpForceRedirectUrl: "/admin",
+          });
+          clerk.addListener(({ user }: { user: unknown }) => {
+            if (user) location.reload();
+          });
+        }
+
+        document.getElementById("sign-out")?.addEventListener("click", () => {
+          clerk.signOut({ redirectUrl: "/admin" });
+        });
+      }
+      initClerk().catch((err) => {
+        console.error(err);
+        const el = document.getElementById("sign-in");
+        if (el) el.innerHTML = '<p class="warn">Sign-in failed to load. Refresh the page.</p>';
+      });
+
+      const form = document.getElementById("upload-form") as HTMLFormElement | null;
+      const statusEl = document.getElementById("status")!;
+      const progress = document.getElementById("progress") as HTMLProgressElement | null;
+
+      const setStatus = (msg: string, error = false) => {
+        statusEl.textContent = msg;
+        statusEl.classList.toggle("error", error);
+      };
+
+      async function uploadFile(file: File, label: string): Promise<string> {
+        setStatus(`Uploading ${label}…`);
+        if (progress) { progress.hidden = false; progress.value = 0; }
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const blob = await upload(`uploads/${safeName}`, file, {
+          access: "public",
+          handleUploadUrl: "/api/admin/upload",
+          multipart: file.size > 50 * 1024 * 1024,
+          onUploadProgress: (e) => { if (progress) progress.value = e.percentage; },
+        });
+        return blob.url;
+      }
+
+      async function saveProject(data: Record<string, unknown>) {
+        const res = await fetch("/api/admin/projects", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `Save failed (${res.status})`);
+      }
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const button = form.querySelector("button[type=submit]") as HTMLButtonElement;
+        const covers = (fd.getAll("cover") as File[]).filter((f) => f.size > 0);
+        const video = fd.get("video") as File | null;
+        const base = {
+          section: fd.get("section"),
+          title: String(fd.get("title") || "").trim(),
+          category: fd.get("category"),
+          year: fd.get("year"),
+          description: fd.get("description"),
+          link: String(fd.get("link") || "").trim() || null,
+        };
+
+        if (!base.title) return setStatus("Add a title.", true);
+        if (!covers.length && !(video && video.size)) return setStatus("Pick a photo/cover image or a video file.", true);
+        if (base.link && !/^https:\/\//.test(base.link)) return setStatus("The video link must start with https://", true);
+
+        button.disabled = true;
+        try {
+          const videoUrl = video && video.size ? await uploadFile(video, "video") : null;
+
+          if (base.section === "photos" && covers.length > 1) {
+            // One card per photo.
+            for (let i = 0; i < covers.length; i++) {
+              const cover = await uploadFile(covers[i], `photo ${i + 1} of ${covers.length}`);
+              await saveProject({ ...base, title: `${base.title} ${String(i + 1).padStart(2, "0")}`, cover, video: null });
+            }
+          } else {
+            const cover = covers[0] ? await uploadFile(covers[0], "image") : null;
+            await saveProject({ ...base, cover, video: videoUrl });
+          }
+
+          setStatus("Uploaded! It's live on the site now.");
+          setTimeout(() => location.reload(), 900);
+        } catch (err) {
+          setStatus((err as Error).message || "Upload failed.", true);
+        } finally {
+          button.disabled = false;
+          if (progress) progress.hidden = true;
+        }
+      });
+
+      document.querySelectorAll<HTMLButtonElement>("[data-delete]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const item = btn.closest(".item") as HTMLElement;
+          const title = item.querySelector("strong")?.textContent;
+          if (btn.dataset.confirm !== "1") {
+            // Two-step delete (no browser popups).
+            btn.dataset.confirm = "1";
+            btn.textContent = "Really delete?";
+            setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Delete"; }, 4000);
+            return;
+          }
+          btn.disabled = true;
+          const res = await fetch(`/api/admin/projects?id=${encodeURIComponent(btn.dataset.delete!)}`, { method: "DELETE" });
+          if (res.ok) item.remove();
+          else { btn.disabled = false; btn.textContent = `Couldn't delete ${title}`; }
+        });
+      });
+    </script>
+
+    <style is:global>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        background: #0a0a0a;
+        color: #fff;
+        font-family: "Inter", system-ui, sans-serif;
+      }
+      .admin { max-width: 880px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+      .top-right { display: flex; gap: 1rem; align-items: center; }
+      .top a { color: #8a8a8a; text-decoration: none; font-size: 0.85rem; }
+      .logo { color: #fff !important; font-weight: 800; font-size: 1.6rem !important; letter-spacing: 0; }
+      h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0 0 1.5rem; letter-spacing: 0.02em; text-transform: uppercase; }
+      h2 { font-size: 1rem; letter-spacing: 0.15em; text-transform: uppercase; margin: 3rem 0 1rem; color: #d8d8d8; }
+      .center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+      .muted { color: #8a8a8a; font-size: 0.85rem; }
+      .warn { background: #2a1f00; border: 1px solid #6b5200; padding: 0.8rem 1rem; color: #ffd166; }
+      .error { color: #ff6b6b !important; }
+      .card { background: #111; border: 1px solid #202020; padding: 1.5rem; display: grid; gap: 1.2rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; }
+      label { display: grid; gap: 0.45rem; }
+      label > span { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: #8a8a8a; font-weight: 600; }
+      input, select, textarea {
+        background: #0a0a0a; color: #fff; border: 1px solid #2a2a2a; padding: 0.75rem;
+        font: inherit; font-size: 0.95rem; border-radius: 0;
+      }
+      input:focus, select:focus, textarea:focus { outline: none; border-color: #8a8a8a; }
+      input[type="file"] { padding: 0.6rem; }
+      .actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+      button { font: inherit; cursor: pointer; border-radius: 0; }
+      .primary {
+        background: #fff; color: #0a0a0a; border: 0; padding: 0.85rem 1.8rem;
+        font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.75rem;
+      }
+      .primary:disabled { opacity: 0.5; cursor: wait; }
+      .ghost { background: transparent; color: #d8d8d8; border: 1px solid #2a2a2a; padding: 0.5rem 0.9rem; font-size: 0.8rem; }
+      .ghost:hover { border-color: #8a8a8a; }
+      .danger { color: #ff8a8a; }
+      progress { width: 100%; height: 6px; accent-color: #fff; }
+      .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+      .item { display: grid; grid-template-columns: 64px 1fr auto; gap: 1rem; align-items: center; background: #111; border: 1px solid #202020; padding: 0.6rem; }
+      .item img, .thumb { width: 64px; height: 64px; object-fit: cover; background: #171717; display: grid; place-items: center; color: #8a8a8a; }
+      .meta { display: grid; gap: 0.2rem; min-width: 0; }
+      .meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    </style>
+  </body>
+</html>
