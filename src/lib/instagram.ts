@@ -1,7 +1,9 @@
 // Fetches the client's latest Instagram Reels on the server using the official
 // Instagram API (Instagram Login). The token never reaches the browser.
 //
-// Required env var: INSTAGRAM_ACCESS_TOKEN (long-lived token, Business/Creator account)
+// Two sources, checked in order (set either one in Vercel env vars):
+//   BEHOLD_FEED_URL         JSON feed URL from behold.so (client connects Instagram there)
+//   INSTAGRAM_ACCESS_TOKEN  long-lived token, Business/Creator account
 // Optional env var: INSTAGRAM_REELS_LIMIT (default 20)
 //
 // If the token is missing or the API fails, callers get `null` and should fall
@@ -45,10 +47,58 @@ async function refreshToken(token: string): Promise<void> {
   }
 }
 
+function shortcodeOf(permalink: string | undefined): string | undefined {
+  return permalink?.match(/\/(?:reel|reels|p)\/([^/?#]+)/)?.[1];
+}
+
+interface BeholdPost {
+  id: string;
+  permalink?: string;
+  mediaType?: string;
+  isReel?: boolean;
+  thumbnailUrl?: string;
+  caption?: string;
+  timestamp?: string;
+}
+
+async function getBeholdReels(feedUrl: string): Promise<InstagramReel[] | null> {
+  try {
+    const res = await fetch(feedUrl);
+    if (!res.ok) {
+      console.warn(`[instagram] Behold feed error ${res.status}`);
+      return null;
+    }
+    const json = (await res.json()) as { posts?: BeholdPost[] };
+    const reels: InstagramReel[] = [];
+    for (const post of json.posts ?? []) {
+      if (post.mediaType !== "VIDEO" || post.isReel === false) continue;
+      const shortcode = shortcodeOf(post.permalink);
+      if (!shortcode) continue;
+      reels.push({
+        id: post.id,
+        permalink: `https://www.instagram.com/reel/${shortcode}/`,
+        shortcode,
+        caption: post.caption ?? "",
+        thumbnail: post.thumbnailUrl ?? null,
+        timestamp: post.timestamp ?? "",
+      });
+    }
+    console.log(`[instagram] Loaded ${reels.length} reels from Behold.`);
+    return reels.length ? reels : null;
+  } catch (err) {
+    console.warn("[instagram] Failed to fetch Behold feed:", err);
+    return null;
+  }
+}
+
 export async function getInstagramReels(): Promise<InstagramReel[] | null> {
+  // The client's Behold feed (public URL, not a secret). Override with BEHOLD_FEED_URL.
+  const beholdUrl = env("BEHOLD_FEED_URL") ?? "https://feeds.behold.so/na5PwJdGQYcHF49YRD4M";
+  if (beholdUrl) return getBeholdReels(beholdUrl);
+
   const token = env("INSTAGRAM_ACCESS_TOKEN");
   if (!token) {
-    console.warn("[instagram] INSTAGRAM_ACCESS_TOKEN not set, using static reels list.");
+    console.warn("[instagram] No BEHOLD_FEED_URL or INSTAGRAM_ACCESS_TOKEN set, using static reels list.");
     return null;
   }
 
@@ -71,7 +121,7 @@ export async function getInstagramReels(): Promise<InstagramReel[] | null> {
 
       for (const item of json.data ?? []) {
         if (item.media_product_type !== "REELS" || !item.permalink) continue;
-        const shortcode = item.permalink.match(/\/(?:reel|p)\/([^/]+)/)?.[1];
+        const shortcode = shortcodeOf(item.permalink);
         if (!shortcode) continue;
         reels.push({
           id: item.id,

@@ -28,9 +28,21 @@ const fallbackReelLinks = [
 // Latest reels straight from the client's Instagram (fetched at build time).
 const liveReels = await getInstagramReels();
 
-const reelSource = liveReels
-  ? liveReels.map((reel) => ({ link: reel.permalink, year: reel.timestamp.slice(0, 4) || "2026" }))
-  : fallbackReelLinks.map((link) => ({ link, year: "2026" }));
+// Newest reels from Instagram go first; the static list fills the rest of the
+// grid (the Behold free plan returns only the latest few posts).
+const reelCodeOf = (link: string) => link.match(/\/reel\/([^/]+)/)?.[1];
+const seenReels = new Set<string>();
+const reelSource = [
+  ...(liveReels ?? []).map((reel) => ({ link: reel.permalink, year: reel.timestamp.slice(0, 4) || "2026" })),
+  ...fallbackReelLinks.map((link) => ({ link, year: "2026" }))
+]
+  .filter(({ link }) => {
+    const code = reelCodeOf(link) ?? link;
+    if (seenReels.has(code)) return false;
+    seenReels.add(code);
+    return true;
+  })
+  .slice(0, 20);
 
 const reelProjects = reelSource.map(({ link, year }, index) => {
   const reelCode = link.match(/\/reel\/([^/]+)/)?.[1];
