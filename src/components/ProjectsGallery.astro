@@ -33,8 +33,13 @@ const liveReels = await getInstagramReels();
 const reelCodeOf = (link: string) => link.match(/\/reel\/([^/]+)/)?.[1];
 const seenReels = new Set<string>();
 const reelSource = [
-  ...(liveReels ?? []).map((reel) => ({ link: reel.permalink, year: reel.timestamp.slice(0, 4) || "2026" })),
-  ...fallbackReelLinks.map((link) => ({ link, year: "2026" }))
+  ...(liveReels ?? []).map((reel) => ({
+    link: reel.permalink,
+    year: reel.timestamp.slice(0, 4) || "2026",
+    videoUrl: reel.videoUrl,
+    poster: reel.thumbnail
+  })),
+  ...fallbackReelLinks.map((link) => ({ link, year: "2026", videoUrl: null, poster: null }))
 ]
   .filter(({ link }) => {
     const code = reelCodeOf(link) ?? link;
@@ -44,7 +49,7 @@ const reelSource = [
   })
   .slice(0, 20);
 
-const reelProjects = reelSource.map(({ link, year }, index) => {
+const reelProjects = reelSource.map(({ link, year, videoUrl, poster }, index) => {
   const reelCode = link.match(/\/reel\/([^/]+)/)?.[1];
   const reelUrl = reelCode ? `https://www.instagram.com/reel/${reelCode}/` : link;
 
@@ -56,7 +61,9 @@ const reelProjects = reelSource.map(({ link, year }, index) => {
     link: reelUrl,
     embedUrl: reelUrl,
     cta: "WATCH REEL",
-    format: "9:16"
+    format: "9:16",
+    videoUrl,
+    poster
   };
 });
 
@@ -194,7 +201,30 @@ const projectSections = [
             <div class="showcase-grid">
               {section.projects.map((project, index) => (
                 <article class={`showcase-card ${section.slug === "reels" ? "reel-card" : ""}`} style={`--item-index: ${index};`}>
-                  {section.slug === "reels" ? (
+                  {section.slug === "reels" && project.videoUrl ? (
+                    <div
+                      class="media-link reel-preview reel-native"
+                      role="button"
+                      tabindex="0"
+                      aria-label={`Play Reel: ${project.title}`}
+                      data-embed={`${project.link}embed/`}
+                    >
+                      <video
+                        class="reel-video"
+                        src={project.videoUrl}
+                        poster={project.poster ?? undefined}
+                        preload="none"
+                        playsinline
+                        loop
+                      ></video>
+
+                      <span class="play-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M8 5v14l11-7z"></path>
+                        </svg>
+                      </span>
+                    </div>
+                  ) : section.slug === "reels" ? (
                     <div 
                       class="media-link reel-preview" 
                       role="button"
@@ -564,6 +594,32 @@ const projectSections = [
     z-index: 3;
   }
 
+  /* Reels from the Behold feed: native 9:16 video, cover-fit */
+  .reel-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: #000000;
+    z-index: 1;
+  }
+
+  .reel-native .play-mark {
+    right: 50%;
+    bottom: 50%;
+    transform: translate(50%, 50%) scale(1.2);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .showcase-card:hover .reel-native .play-mark {
+    transform: translate(50%, 50%) scale(1.3);
+  }
+
+  .reel-native.is-playing .play-mark {
+    opacity: 0;
+  }
+
   /* Premium loading spinner in center of Reel card */
   .reel-spinner {
     position: absolute;
@@ -926,7 +982,7 @@ const projectSections = [
     }
 
     // 2. Setup load listeners
-    const reelPreviews = document.querySelectorAll('.reel-preview');
+    const reelPreviews = document.querySelectorAll('.reel-preview:not(.reel-native)');
     reelPreviews.forEach((preview) => {
       if (preview.dataset.initialized) return;
       preview.dataset.initialized = 'true';
@@ -950,6 +1006,53 @@ const projectSections = [
     });
   }
 
+  function initNativeReels() {
+    document.querySelectorAll('.reel-native').forEach((card) => {
+      if (card.dataset.nativeInit) return;
+      card.dataset.nativeInit = 'true';
+      const video = card.querySelector('video');
+      if (!video) return;
+
+      const toggle = () => {
+        if (video.paused) {
+          // Pause any other playing reel first.
+          document.querySelectorAll('.reel-native video').forEach((v) => {
+            if (v !== video) v.pause();
+          });
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      };
+
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+      video.addEventListener('play', () => card.classList.add('is-playing'));
+      video.addEventListener('pause', () => card.classList.remove('is-playing'));
+
+      // If the video link has expired, fall back to Instagram's embed.
+      video.addEventListener('error', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = card.dataset.embed;
+        iframe.className = 'reel-frame';
+        iframe.setAttribute('scrolling', 'no');
+        iframe.setAttribute('allow', 'autoplay; encrypted-media');
+        card.classList.remove('reel-native');
+        card.classList.add('is-loaded');
+        video.replaceWith(iframe);
+      });
+    });
+  }
+
   initLazyReels();
-  document.addEventListener('astro:page-load', initLazyReels);
+  initNativeReels();
+  document.addEventListener('astro:page-load', () => {
+    initLazyReels();
+    initNativeReels();
+  });
 </script>

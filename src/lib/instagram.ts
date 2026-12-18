@@ -15,6 +15,7 @@ export interface InstagramReel {
   shortcode: string;
   caption: string;
   thumbnail: string | null;
+  videoUrl: string | null;
   timestamp: string;
 }
 
@@ -57,6 +58,7 @@ interface BeholdPost {
   mediaType?: string;
   isReel?: boolean;
   thumbnailUrl?: string;
+  mediaUrl?: string | null;
   caption?: string;
   timestamp?: string;
 }
@@ -80,6 +82,7 @@ async function getBeholdReels(feedUrl: string): Promise<InstagramReel[] | null> 
         shortcode,
         caption: post.caption ?? "",
         thumbnail: post.thumbnailUrl ?? null,
+        videoUrl: post.mediaUrl ?? null,
         timestamp: post.timestamp ?? "",
       });
     }
@@ -129,6 +132,7 @@ export async function getInstagramReels(): Promise<InstagramReel[] | null> {
           shortcode,
           caption: item.caption ?? "",
           thumbnail: item.thumbnail_url ?? null,
+          videoUrl: null,
           timestamp: item.timestamp ?? "",
         });
         if (reels.length >= limit) break;
